@@ -1,0 +1,66 @@
+1) completed the data generation task, instead of taking an already available datasheet on kaggle etc.
+   I made a dataframe using python scripts and logic. 
+
+-------------The Code--------------
+import pandas as pd
+import numpy as np
+
+items = ['Smartphone', 'Laptop', 'Smart TV', 'Refrigerator',
+         'Washing Machine', 'Microwave Oven', 'Headphones/Earphones',
+         'Smartwatch', 'Tablet', 'Bluetooth Speaker']
+
+price = [20000, 40000, 30000, 25000, 20000, 8000, 2000, 3000, 15000, 5000]
+
+category = ['Mobile Devices', 'Computing', 'Home Entertainment',
+            'Home Appliances', 'Home Appliances', 'Kitchen Appliances',
+            'Accessories', 'Wearables', 'Computing', 'Audio Devices']
+
+seasonal = {
+    1: 0.7,  2: 0.8,  3: 0.9,  4: 1.0,
+    5: 1.0,  6: 1.1,  7: 1.1,  8: 1.0,
+    9: 1.2, 10: 1.3, 11: 1.5, 12: 1.8
+}
+
+columns = ['date', 'product_id', 'product_name', 'category',
+           'units_sold', 'unit_price', 'revenue', 'stock_opening',
+           'stock_closing', 'restock_units', 'month', 'day', 'weekend']
+
+stock = {i: 200 for i in range(10)}
+dates = pd.date_range(start='2024-01-01', end='2024-12-31')
+
+rows = []
+for date in dates:
+    multiplier = seasonal[date.month]
+    for i in range(10):
+        stock_open  = stock[i]                          
+        restock     = 100 if stock_open < 30 else np.random.choice([0, 50], p=[0.9, 0.1])  
+        uni         = int(np.random.randint(5, 50) * multiplier)  
+        uni         = min(uni, stock_open + restock)   
+        stock_close = stock_open - uni + restock       
+        stock[i]    = stock_close                       
+        is_weekend  = date.strftime('%A') in ['Saturday', 'Sunday']
+
+        rows.append([
+            date,
+            i + 1,
+            items[i],
+            category[i],
+            uni,
+            price[i],
+            uni * price[i],
+            stock_open,
+            stock_close,
+            restock,
+            date.month,
+            date.day,
+            is_weekend
+        ])
+
+df = pd.DataFrame(rows, columns=columns)
+df.to_csv('electronics_sales.csv', index=False)
+----------------------------------------------------------------------------------
+
+And here's what i learned --
+1. appending as lists or dictionary is faster then using iloc method.
+2.for seasonal trends we used a multiplier
+3.made sure to handle the negative stocks
